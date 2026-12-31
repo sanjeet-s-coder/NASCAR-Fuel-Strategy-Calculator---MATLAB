@@ -64,7 +64,7 @@ fprintf('FUEL STRATEGY ANALYSIS\n');
 fprintf('========================================\n\n');
 
 % Determine if pit stop is needed and display results
-if fuelRemaining < fuelPerLap
+if lapsCompleted < totalLaps
     fprintf('STATUS: Fuel will run out before the race ends!\n\n');
     lapsLeft = totalLaps - lapsCompleted;
     lapsCanComplete = lapsCompleted - currentLap;
@@ -72,9 +72,13 @@ if fuelRemaining < fuelPerLap
     fprintf('Laps remaining after fuel runs out: %d\n', lapsLeft);
     
     % Calculate fuel needed for pit stop
-    fuelNeededForRemaining = lapsLeft * fuelPerLap;
+    fuelNeededForRemaining = lapsLeft * fuelPerLap - fuelRemaining;
     fprintf('\nFuel needed at pit stop: %.2f gallons\n', fuelNeededForRemaining);
     
+    if fuelNeededForRemaining > tankCapacity - fuelRemaining
+        fprintf('Note: this is more than the tank can take, so more than one stop is needed.\n');
+    end
+
     % Recommend pit stop lap
     recommendedPitLap = lapsCompleted;
     fprintf('Recommended pit stop lap: %d\n', recommendedPitLap);
@@ -95,9 +99,9 @@ fprintf('Tank Capacity:         %.2f gallons\n', tankCapacity);
 fprintf('Starting Fuel:         %.2f gallons\n', currentFuel);
 fprintf('Fuel per Lap:          %.2f gallons\n', fuelPerLap);
 fprintf('Fuel Remaining:        %.2f gallons\n', fuelRemaining);
-fprintf('Max Laps on Tank:      %d laps\n', maxLapsWithCurrentFuel);
+fprintf('Max Laps on Fuel:      %d laps\n', maxLapsWithCurrentFuel);
 fprintf('Recommendation:        ');
-if (fuelRemaining < fuelPerLap)
+if lapsCompleted < totalLaps
     fprintf('PIT REQUIRED\n');
 else
     fprintf('NO PIT NEEDED\n');
